@@ -7,8 +7,7 @@ CREATE TABLE Faculty(
     password                VARCHAR(255) NOT NULL,
 
     PRIMARY KEY(faculty_id),
-    UNIQUE KEY faculty_username_unique(username),
-    UNIQUE KEY faculty_password_unique(password)
+    UNIQUE KEY faculty_username_unique(username)
 );
 
 -- table is used to store the student login information and id
@@ -60,7 +59,7 @@ CREATE TABLE Characters(
     role                    VARCHAR(255) NOT NULL,
     role_description        LONGTEXT NOT NULL,
 
-    PRIMARY KEY(character_id, scenario_id)
+    PRIMARY KEY(character_id, scenario_id),
 
     -- Allows foreign keys to verify that a character belongs to a scenario.
     UNIQUE KEY characters_scenario_character_unique (
@@ -119,13 +118,13 @@ CREATE TABLE Assignments(
 -- scenario_id ensures that answers match the assigned scenario.
 CREATE TABLE Attempts(
     attempt_id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    scenario_id             BIGINT UNSIGNED NOT NULL,
     assignment_id           BIGINT UNSIGNED NOT NULL,
     attempt_number          INT NOT NULL,
     status                  varchar(30) NOT NULL,
     started_at              DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    ended_at                DATETIME NULL, --Ended at is null until the attempt is completed
-    score                   DECIMAL NULL, --Score is added later, null til then
-
+    ended_at                DATETIME NULL, -- Ended at is null until the attempt is completed
+    
     -- Score is added later, null til then
     -- Updated: score is now stored only in Results. Until grading,
     -- the attempt has no Results row rather than a nullable score here.
@@ -198,30 +197,41 @@ CREATE TABLE Questions(
 
 );
 
--- Check with Murphy about this one?
--- original intention is to be a response from the student on what 
--- they answered for each question, not what the correct answer for a question is
+-- holds possible answer options for a question
 CREATE TABLE Answer(
     answer_id               BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    scenario_id             BIGINT UNSIGNED NOT NULL,
     question_id             BIGINT UNSIGNED NOT NULL,
     answer_text             TEXT NOT NULL,
 
     PRIMARY KEY(answer_id),
 
-    -- One stored response per question per attempt.
-    UNIQUE KEY answers_attempt_question_unique (
-        attempt_id,
-        question_id
-    ),
+    -- Lets Responses verify an answer belongs to the question.
+    UNIQUE KEY answer_answer_question_unique (answer_id, question_id),
 
     CONSTRAINT answers_question_fk
-        FOREIGN KEY (scenario_id, question_id)
-        REFERENCES Questions (scenario_id, question_id)
+        FOREIGN KEY (question_id) REFERENCES Questions (question_id)
         ON DELETE RESTRICT
 );
 
--- Stores the final result for an attempt.
+-- The answer a student selected for each question in an attempt.
+CREATE TABLE Responses(
+    attempt_id   BIGINT UNSIGNED NOT NULL,
+    question_id  BIGINT UNSIGNED NOT NULL,
+    answer_id    BIGINT UNSIGNED NOT NULL,
+
+    PRIMARY KEY (attempt_id, question_id),
+
+    CONSTRAINT responses_attempt_fk
+        FOREIGN KEY (attempt_id) REFERENCES Attempts (attempt_id)
+        ON DELETE RESTRICT,
+
+    CONSTRAINT responses_answer_fk
+        FOREIGN KEY (answer_id, question_id)
+        REFERENCES Answer (answer_id, question_id)
+        ON DELETE RESTRICT
+);
+
+-- Stores the final re6sult for an attempt.
 -- An attempt may have no result yet, but cannot have multiple results.
 CREATE TABLE Results(
     result_id               BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -250,7 +260,7 @@ CREATE TABLE Briefing(
     character_id            BIGINT UNSIGNED NOT NULL,
     role_description        TEXT NOT NULL,
     company_info            TEXT NOT NULL,
-    first_question_id       BIGINT UNSIGNED NOT NULL, --refers to the first question in the scenario
+    first_question_id       BIGINT UNSIGNED NOT NULL, -- refers to the first question in the scenario
     
     PRIMARY KEY (scenario_id),
 

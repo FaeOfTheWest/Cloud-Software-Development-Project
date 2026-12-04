@@ -1,0 +1,54 @@
+# FINAL / CLOUD VERSION: builds both images straight from the GitHub repo.
+# Nothing needs to be cloned first. Run this file on its own:
+#
+#     docker compose up --build
+#
+# Then open http://localhost:5000/v1/health
+#
+# The repo must contain Dockerfile, db.Dockerfile, schema.sql and seed.sql on the `main` branch.
+name: scenario-app
+
+x-repo: &repo https://github.com/FaeOfTheWest/Cloud-Software-Development-Project.git#main
+
+services:
+  db:
+    build:
+      context: *repo
+      dockerfile: db.Dockerfile
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASS:-root_local_pw}
+      MYSQL_DATABASE: ${DB_NAME:-scenarios}
+      MYSQL_USER: ${DB_USER:-scenario_app}
+      MYSQL_PASSWORD: ${DB_PASS:-scenario_local_pw}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      # Pings over TCP, so it only passes once the real server (not the
+      # temporary one used during first-time setup) is accepting connections.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+
+  app:
+    build:
+      context: *repo
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: ${DB_NAME:-scenarios}
+      DB_USER: ${DB_USER:-scenario_app}
+      DB_PASS: ${DB_PASS:-scenario_local_pw}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080,http://localhost:5173}
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+
+volumes:
+  db_data:

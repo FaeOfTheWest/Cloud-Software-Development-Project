@@ -1,7 +1,7 @@
 -- Run once on a fresh local database, after schema.sql.
 START TRANSACTION;
 
-SET @demo_password_hash = 'PASTE_WERKZEUG_HASH_HERE';
+SET @demo_password_hash = 'scrypt:32768:8:1$7ruVeDA6jN7vsB0k$335bec7393b63ce76b72b4a10b7a3951d089e09404b287f4c35244def05bab83f49208afc68d0c7d7a23197358484f1ebd73d50168f5ae24f853e08e8982f15c';
 
 -- The API has no faculty login route. This row owns the scenario.
 INSERT INTO Faculty (fname, lname, username, password)
@@ -32,7 +32,7 @@ VALUES (
     @scenario_id,
     'Deadman Danny',
     'Test Lead',
-    'The lead tester of Fairfax Industries, responsible for ensuring the quality and safety of Fairfax Industries' + char(39) + ' military products.'
+    'The lead tester of Fairfax Industries, responsible for ensuring the quality and safety of Fairfax Industries'' military products.'
 );
 SET @character_id = LAST_INSERT_ID();
 

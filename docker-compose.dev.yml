@@ -1,0 +1,56 @@
+# DEVELOPMENT VERSION: uses the files in this folder and reloads when you edit them.
+#
+#     docker compose -f docker-compose.dev.yml up --build
+#
+# Then open http://localhost:5000/v1/health
+#
+# To reload the database from schema.sql / seed.sql after changing them:
+#     docker compose -f docker-compose.dev.yml down -v
+name: scenario-app-dev
+
+services:
+  db:
+    build:
+      context: .
+      dockerfile: db.Dockerfile
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASS:-root_local_pw}
+      MYSQL_DATABASE: ${DB_NAME:-scenarios}
+      MYSQL_USER: ${DB_USER:-scenario_app}
+      MYSQL_PASSWORD: ${DB_PASS:-scenario_local_pw}
+    ports:
+      # Published on this computer only, so you can inspect the data with a SQL client.
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # Run Flask's auto-reloading server instead of gunicorn.
+    command: flask --app server run --host 0.0.0.0 --port 5000 --debug
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: ${DB_NAME:-scenarios}
+      DB_USER: ${DB_USER:-scenario_app}
+      DB_PASS: ${DB_PASS:-scenario_local_pw}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080,http://localhost:5173}
+    ports:
+      - "5000:5000"
+    volumes:
+      # Your local code appears inside the container, so edits show up immediately.
+      - .:/app
+
+volumes:
+  db_data:

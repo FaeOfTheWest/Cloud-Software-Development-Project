@@ -3,3 +3,4 @@ Flask-Cors>=6,<7
 matplotlib>=3.9,<4
 PyMySQL[rsa]>=1.1,<2
 python-dotenv>=1,<2
+gunicorn>=22,<24

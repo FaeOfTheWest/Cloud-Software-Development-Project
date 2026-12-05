@@ -1,5 +1,6 @@
 """
-server.py - Flask server for the Client App API (all routes under /v1/).
+server.py - Flask server for the Client App API (public routes under /v1/,
+private faculty routes under /private/v1/).
 
 Run:      python server.py
 Requires: pip install flask pymysql matplotlib
@@ -580,12 +581,256 @@ def get_results_graphic(scenario_id):
 
 
 # ======================================================================
+# Private API (all routes under /private/v1/)
+# ======================================================================
+# Faculty-side routes: create answers, characters and briefings, read a
+# student's responses, and assign scenarios. These are NOT covered by the
+# CORS rule above (which only allows /v1/), so browsers on the client app
+# can't call them. Keep this prefix off the public network.
+@app.post("/private/v1/scenarios/")
+def create_scenario():
+    """POST /private/v1/scenarios/ - create a new scenario.
+
+    How it works:
+      1. Checks that faculty_id and name are present.
+      2. Fills in defaults: description=NULL, status='active' (the value the
+         seed data uses), copied_from_id=NULL (not a copy of another scenario).
+      3. Inserts the Scenarios row. An unknown faculty_id or copied_from_id
+         fails the foreign key and returns 409.
+      4. Returns the new scenario_id with HTTP 201 (Created).
+    """
+    request_data = read_json_object()
+
+    if not all(request_data.get(field) for field in ("faculty_id", "name")):
+        return json_response(400, "faculty_id and name are required")
+
+    new_scenario_id = run_query(
+        "INSERT INTO Scenarios "
+        "(faculty_id, name, description, status, copied_from_id) "
+        "VALUES (%s, %s, %s, %s, %s)",
+        (
+            request_data["faculty_id"],
+            request_data["name"],
+            request_data.get("description"),
+            request_data.get("status") or "active",
+            request_data.get("copied_from_id"),
+        ),
+        is_write=True,
+    )
+    return json_response(201, scenario_id=new_scenario_id)
+
+
+@app.post("/private/v1/questions/")
+def create_question():
+    """POST /private/v1/questions/ - add a question to a scenario.
+
+    How it works:
+      1. Checks that scenario_id and text are present.
+      2. Inserts the Questions row. character_id is optional (NULL means no
+         character is prompting the question).
+      3. next_question_id is optional. If it is sent, that question must
+         already exist in the same scenario, so create questions in reverse
+         order, the same way seed.sql does. A missing or cross-scenario
+         next_question_id returns 409 through the foreign key handler.
+      4. Returns the new question_id with HTTP 201 (Created).
+    """
+    request_data = read_json_object()
+
+    if not all(request_data.get(field) for field in ("scenario_id", "text")):
+        return json_response(400, "scenario_id and text are required")
+
+    new_question_id = run_query(
+        "INSERT INTO Questions "
+        "(scenario_id, character_id, text, next_question_id) "
+        "VALUES (%s, %s, %s, %s)",
+        (
+            request_data["scenario_id"],
+            request_data.get("character_id"),
+            request_data["text"],
+            request_data.get("next_question_id"),
+        ),
+        is_write=True,
+    )
+    return json_response(201, question_id=new_question_id)
+
+
+@app.post("/private/v1/answers/")
+def create_answer():
+    """POST /private/v1/answers/ - add a choice to a question.
+
+    How it works:
+      1. Checks that question_id and answer_text are present.
+      2. Inserts the Answer row. If question_id doesn't exist, the foreign
+         key fails and handle_database_integrity_error returns 409.
+      3. Returns the new answer_id with HTTP 201 (Created).
+    """
+    request_data = read_json_object()
+
+    if not all(request_data.get(field) for field in ("question_id", "answer_text")):
+        return json_response(400, "question_id and answer_text are required")
+
+    new_answer_id = run_query(
+        "INSERT INTO Answer (question_id, answer_text) VALUES (%s, %s)",
+        (request_data["question_id"], request_data["answer_text"]),
+        is_write=True,
+    )
+    return json_response(201, answer_id=new_answer_id)
+
+
+@app.post("/private/v1/characters/")
+def create_character():
+    """POST /private/v1/characters/ - add a character to a scenario.
+
+    How it works:
+      1. Checks that scenario_id, name, role and role_description are present.
+      2. Inserts the Characters row. A missing scenario_id gives 409 through
+         the foreign key error handler.
+      3. Returns the new character_id with HTTP 201 (Created).
+    """
+    request_data = read_json_object()
+
+    required_fields = ("scenario_id", "name", "role", "role_description")
+    if not all(request_data.get(field) for field in required_fields):
+        return json_response(
+            400, "scenario_id, name, role and role_description are required"
+        )
+
+    new_character_id = run_query(
+        "INSERT INTO Characters (scenario_id, name, role, role_description) "
+        "VALUES (%s, %s, %s, %s)",
+        (
+            request_data["scenario_id"],
+            request_data["name"],
+            request_data["role"],
+            request_data["role_description"],
+        ),
+        is_write=True,
+    )
+    return json_response(201, character_id=new_character_id)
+
+
+@app.post("/private/v1/briefings/")
+def create_briefing():
+    """POST /private/v1/briefings/ - add the landing page for a scenario.
+
+    How it works:
+      1. Checks that every briefing column is present.
+      2. Inserts the Briefing row. Briefing uses scenario_id as its primary
+         key, so a second briefing for the same scenario returns 409.
+         first_question_id and character_id must belong to this scenario,
+         which the composite foreign keys enforce.
+      3. Returns the scenario_id with HTTP 201 (Created). Briefing has no
+         auto-increment id, so there is no new id to return.
+    """
+    request_data = read_json_object()
+
+    required_fields = (
+        "scenario_id", "character_id", "role_description",
+        "company_info", "first_question_id",
+    )
+    if not all(request_data.get(field) for field in required_fields):
+        return json_response(
+            400,
+            "scenario_id, character_id, role_description, company_info "
+            "and first_question_id are required",
+        )
+
+    run_query(
+        "INSERT INTO Briefing (scenario_id, character_id, role_description, "
+        "company_info, first_question_id) VALUES (%s, %s, %s, %s, %s)",
+        (
+            request_data["scenario_id"],
+            request_data["character_id"],
+            request_data["role_description"],
+            request_data["company_info"],
+            request_data["first_question_id"],
+        ),
+        is_write=True,
+    )
+    return json_response(201, scenario_id=request_data["scenario_id"])
+
+
+@app.get("/private/v1/attempts/<int:attempt_id>/responses/")
+def list_attempt_responses(attempt_id):
+    """GET /private/v1/attempts/<attempt_id>/responses/ - list the answers a
+    student chose in one attempt.
+
+    How it works:
+      1. Confirms the attempt exists, so an unknown id gives 404 instead of
+         an empty list.
+      2. Joins Responses to Answer to get the chosen text for each question.
+      3. Returns an array of {question_id, answer_id, answer_text}. An attempt
+         with no answers yet gets an empty list.
+    """
+    attempt_exists = run_query(
+        "SELECT 1 AS found FROM Attempts WHERE attempt_id=%s",
+        (attempt_id,),
+        fetch_one=True,
+    )
+    if not attempt_exists:
+        return json_response(404, "Attempt not found")
+
+    response_rows = run_query(
+        "SELECT r.question_id, r.answer_id, a.answer_text "
+        "FROM Responses r "
+        "JOIN Answer a ON a.answer_id = r.answer_id "
+        "AND a.question_id = r.question_id "
+        "WHERE r.attempt_id=%s ORDER BY r.question_id",
+        (attempt_id,),
+    )
+    return json_response(array=response_rows)
+
+
+@app.post("/private/v1/assignments/")
+def create_assignment():
+    """POST /private/v1/assignments/ - assign a scenario to a student.
+
+    How it works:
+      1. Checks that student_id and scenario_id are present.
+      2. Fills in defaults: attempts_allowed=1, status='assigned' (the value
+         the seed data uses), and due_date=NULL (no deadline).
+      3. Checks that attempts_allowed is a whole number of at least 1, since
+         the database check constraint would otherwise fail with a 500.
+      4. Inserts the Assignments row. A student can get a scenario only once,
+         so a repeat assignment returns 409.
+      5. Returns the new assignment_id with HTTP 201 (Created).
+    """
+    request_data = read_json_object()
+
+    if not all(request_data.get(field) for field in ("student_id", "scenario_id")):
+        return json_response(400, "student_id and scenario_id are required")
+
+    attempts_allowed = request_data.get("attempts_allowed", 1)
+    if (
+        not isinstance(attempts_allowed, int)
+        or isinstance(attempts_allowed, bool)
+        or attempts_allowed < 1
+    ):
+        return json_response(400, "attempts_allowed must be a whole number, 1 or more")
+
+    new_assignment_id = run_query(
+        "INSERT INTO Assignments "
+        "(student_id, scenario_id, due_date, attempts_allowed, status) "
+        "VALUES (%s, %s, %s, %s, %s)",
+        (
+            request_data["student_id"],
+            request_data["scenario_id"],
+            request_data.get("due_date"),
+            attempts_allowed,
+            request_data.get("status") or "assigned",
+        ),
+        is_write=True,
+    )
+    return json_response(201, assignment_id=new_assignment_id)
+
+
+# ======================================================================
 # Entry point
 # ======================================================================
 # if __name__ == "__main__":
 #     # debug=True auto-reloads on code changes. Turn it off in production.
 #     app.run(debug=True)
 
-#Entry for the 
+#Entry for the local implementation
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000)

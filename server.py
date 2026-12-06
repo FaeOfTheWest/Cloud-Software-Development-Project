@@ -361,6 +361,33 @@ def list_scenarios():
     return json_response(array=scenario_rows)
 
 
+@app.get("/v1/scenarios/<int:scenario_id>/briefing/")
+def get_scenario_briefing(scenario_id):
+    """GET /v1/scenarios/<scenario_id>/briefing/ - return the landing page of
+    a scenario.
+
+    How it works:
+      1. Loads the Briefing row for this scenario, joined with Characters to
+         get the character's name and role. If no briefing exists, returns 404.
+      2. Returns the briefing text, the character, and the company info.
+         first_question_id is left out, so clients can't skip ahead in the
+         scenario. The client starts the scenario with POST /v1/questions/next/.
+    """
+    briefing_row = run_query(
+        "SELECT b.character_id, c.name AS character_name, c.role AS character_role, "
+        "b.role_description, b.company_info "
+        "FROM Briefing b "
+        "JOIN Characters c ON c.scenario_id = b.scenario_id "
+        "AND c.character_id = b.character_id "
+        "WHERE b.scenario_id=%s",
+        (scenario_id,),
+        fetch_one=True,
+    )
+    if not briefing_row:
+        return json_response(404, "Briefing not found")
+    return json_response(**briefing_row)
+
+
 # ======================================================================
 # Questions
 # ======================================================================

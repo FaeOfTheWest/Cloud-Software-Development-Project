@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Application</title>
+    <script src="js/register.js" defer></script>
+</head>
+<body>
+    <h1>Register Student</h1>
+    <div>
+        <form id="registerForm" method="post">
+            <label for="fname">First Name:</label>
+            <input type="text" id="fname" name="fname" placeholder="John" required>
+            <br>
+            
+            <label for="lname">Last Name:</label>
+            <input type="text" id="lname" name="lname" placeholder="Smith" required>
+            <br>
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" placeholder="test@email.com" required>
+            <br>
+
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" required>
+            <br>
+
+            <button onclick="window.location.href='index.html'">Back</button>
+            <button type="submit">Submit</button>
+        </form>
+        <p name="message"></p>
+    </div>
+</body>
+</html>

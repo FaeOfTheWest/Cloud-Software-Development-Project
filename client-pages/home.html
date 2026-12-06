@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Application</title>
+    <script src="js/home.js" defer></script>
+</head>
+
+<body>
+    <header class="topbar">
+        <h2>Student CMS</h2>
+        <div>
+            <span>Hello, TestUser</span>
+        </div><br>
+        <button id="scenariosBtn" onclick="window.location.href='scenario.html'">Scenarios</button>
+        <button id="questionsBtn" onclick="window.location.href='questions.html'">Questions</button>
+        <button id="resultsBtn" onclick="window.location.href='results.html'">Results</button>
+        <button id="logoutBtn" onclick="window.location.href='index.html'">Logout</button>
+    </header>
+
+    <h3>Below are the Student API functions</h3>
+
+    <div>
+        <h4>Get_Student:</h4>
+        <p>Enter a student ID to get the first name, last name, and email of that student.</p>
+        <form id="getStudentForm" method="get">
+            <label for="get_student_id">Student ID:</label>
+            <input type="number" id="get_student_id" name="get_student_id" placeholder="#" min="0" required>
+
+            <button type="submit">Search</button>
+        </form>
+        <p id="get_student_response" name="get_student_response"></p>
+    </div>
+    <br>
+    <div>
+       <h4>Update_Student:</h4>
+        <p>Enter a student ID, first name, last name, and email to update the values of that student.</p>
+        <form id="updateStudentForm" method="post">
+            <label for="update_student_id">Student ID:</label>
+            <input type="number" id="update_student_id" name="update_student_id" placeholder="#" min="0" required>
+            <br>
+
+            <label for="fname">First Name:</label>
+            <input type="text" id="fname" name="fname" placeholder="John">
+            <br>
+            
+            <label for="lname">Last Name:</label>
+            <input type="text" id="lname" name="lname" placeholder="Smith">
+            <br>
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" placeholder="test@email.com">
+            <br>
+
+            <button type="submit">Update</button>
+        </form>
+        <p id="update_student_response" name="update_student_response"></p>
+    </div>
+    <br>
+    <div>
+        <h4>List_Student_Scenarios:</h4>
+        <p>Enter a student ID to get the list of scenarios assigned to that student.</p>
+        <form id="getScenarioForm" method="get">
+            <label for="studentId3">Student ID:</label>
+            <input type="number" id="studentId3" name="studentId3" placeholder="#" min="0" required>
+
+            <button type="submit">Search</button>
+        </form>
+        <p id="scenario_response" name="scenario_response"></p>
+    </div>
+    <br>
+    <div>
+        <h4>Student_Scenario_Details:</h4>
+        <p>Enter a student ID and scenario ID to get details on a specific assignment.</p>
+        <form id="getScenarioDetailsForm" method="get">
+            <label for="studentId4">Student ID:</label>
+            <input type="number" id="studentId4" name="studentId4" placeholder="#" min="0" required>
+            <br>
+            <label for="scenarioId">Scenario ID:</label>
+            <input type="number" id="scenarioId" name="scenarioId" placeholder="#" min="0" required>
+            <br>
+            <button type="submit">Search</button>
+        </form>
+        <p id="detail_response" name="detail_response"></p>
+    </div>
+    <br>
+</body>
+</html>

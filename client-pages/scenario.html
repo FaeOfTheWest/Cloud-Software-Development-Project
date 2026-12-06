@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Application</title>
+    <script src="js/scenario.js" defer></script>
+</head>
+
+<body>
+    <header class="topbar">
+        <h2>Student CMS</h2>
+        <div>
+            <span>Hello, TestUser</span>
+        </div><br>
+        <button id="homeBtn" onclick="window.location.href='home.html'">Home</button>
+        <button id="questionsBtn" onclick="window.location.href='questions.html'">Questions</button>
+        <button id="resultsBtn" onclick="window.location.href='results.html'">Results</button>
+        <button id="logoutBtn" onclick="window.location.href='index.html'">Logout</button>
+    </header>
+
+    <h3>Below are the Scenario API functions</h3>
+
+    <div>
+        <h4>List_Scenarios:</h4>
+        <p>Press the button to get a list of each scenario id and name.</p>
+        <form id="getScenarioList" method="get">
+            <label for="search">List Scenarios:</label>
+            <button type="submit" id="search">Search</button>
+        </form>
+        <p id="message" name="message"></p>
+    </div>
+    <br>
+</body>
+</html>

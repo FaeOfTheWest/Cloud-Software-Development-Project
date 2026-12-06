@@ -532,6 +532,39 @@ def get_next_question():
     )
 
 
+@app.get("/v1/questions/<int:question_id>")
+def get_question(question_id):
+    """GET /v1/questions/<question_id> - return one question and all of its
+    answer choices.
+
+    How it works:
+      1. Loads the question's id and text. If no row matches, returns 404.
+      2. Loads every Answer row for this question_id.
+      3. Returns the same shape as POST /v1/questions/next/: question_id,
+         question_text, and array (the answer choices, each with answer_id and
+         answer_text). next_question_id is left out, so clients can't read the
+         scenario flow from this endpoint.
+    """
+    question_row = run_query(
+        "SELECT question_id, text FROM Questions WHERE question_id=%s",
+        (question_id,),
+        fetch_one=True,
+    )
+    if not question_row:
+        return json_response(404, "Question not found")
+
+    answer_choice_rows = run_query(
+        "SELECT answer_id, answer_text FROM Answer WHERE question_id=%s "
+        "ORDER BY answer_id",
+        (question_id,),
+    )
+    return json_response(
+        question_id=question_row["question_id"],
+        question_text=question_row["text"],
+        array=answer_choice_rows,
+    )
+
+
 # ======================================================================
 # Results
 # ======================================================================

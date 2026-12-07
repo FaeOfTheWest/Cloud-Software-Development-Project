@@ -600,6 +600,57 @@ def get_question(question_id):
         array=answer_choice_rows,
     )
 
+@app.post("/v1/self-rating/")
+def submit_self_rating():
+    data = read_json_object()
+
+    student_id = data.get("student_id")
+    scenario_id = data.get("scenario_id")
+    attempt_id = data.get("attempt_id")
+    rating = data.get("self_rating")
+
+    if type(rating) is not int or not 0 <= rating <= 100:
+        return json_response(400, "Rating must be between 0 and 100")
+
+    attempt = run_query(
+        "SELECT t.attempt_id FROM Attempts t "
+        "JOIN Assignments a ON a.assignment_id = t.assignment_id "
+        "WHERE t.attempt_id=%s AND t.scenario_id=%s "
+        "AND a.student_id=%s AND t.status='completed'",
+        (attempt_id, scenario_id, student_id),
+        fetch_one=True,
+    )
+
+    if not attempt:
+        return json_response(404, "Completed attempt not found")
+
+    # Prototype grading rules for the seeded Fairfax scenario.
+    if scenario_id != 1:
+        return json_response(400, "Grading rules not configured for this scenario")
+
+    responses = run_query(
+        "SELECT question_id, answer_id FROM Responses "
+        "WHERE attempt_id=%s",
+        (attempt_id,),
+    )
+
+    correct_answers = {2: 1, 1: 3}
+
+    score = sum(
+        50 for response in responses
+        if correct_answers.get(response["question_id"])
+        == response["answer_id"]
+    )
+
+    run_query(
+        "INSERT INTO Results (attempt_id, score, selfRating) "
+        "VALUES (%s, %s, %s) "
+        "ON DUPLICATE KEY UPDATE selfRating=VALUES(selfRating)",
+        (attempt_id, score, rating),
+        is_write=True,
+    )
+
+    return json_response()
 
 # ======================================================================
 # Results
@@ -639,7 +690,9 @@ def get_results_graphic(scenario_id):
         ["Score", "Self rating"],
         [result_row["score"], result_row["selfRating"]],
     )
-    axes.set_title("Attempt result")
+    axes.set_title("Simulation Results")
+    axes.set_ylim(0, 100)
+    axes.set_ylabel("Score (%)")
 
     image_buffer = io.BytesIO()
     figure.savefig(image_buffer, format="png", bbox_inches="tight")

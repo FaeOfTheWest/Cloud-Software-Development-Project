@@ -13,6 +13,7 @@ from pathlib import Path
 import base64
 import io
 import os
+import secrets
 
 import matplotlib
 
@@ -194,9 +195,9 @@ def create_student():
     """
     request_data = read_json_object()
 
-    required_fields = ("fname", "lname", "email", "password")
+    required_fields = ("fname", "lname", "email")
     if not all(request_data.get(field) for field in required_fields):
-        return json_response(400, "fname, lname, email and password are required")
+        return json_response(400, "fname, lname and email are required")
 
     new_student_id = run_query(
         "INSERT INTO Students (fname, lname, username, password, email) "
@@ -205,7 +206,7 @@ def create_student():
             request_data["fname"],
             request_data["lname"],
             request_data.get("username") or request_data["email"],
-            generate_password_hash(request_data["password"]),
+            generate_password_hash(request_data.get("password") or secrets.token_urlsafe(32)),
             request_data["email"],
         ),
         is_write=True,
@@ -532,6 +533,14 @@ def get_next_question():
             (attempt_id,),
             is_write=True,
         )
+
+        run_query(
+            "UPDATE Assignments SET status='completed' "
+            "WHERE assignment_id=%s",
+            (assignment_row["assignment_id"],),
+            is_write=True,
+        )
+
         return json_response(
             finished=True,
             attempt_id=attempt_id,

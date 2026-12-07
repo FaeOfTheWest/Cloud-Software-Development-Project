@@ -248,46 +248,76 @@ async function submitAnswer(answerId) {
     }
 }
 
-// Retrieve the simulation results
+
+// Display the self-rating form
 async function loadResults() {
     showSection("results-section");
 
-    const content = document.getElementById("results-content");
+    const form = document.getElementById("rating-form");
+    form.reset();
+    form.hidden = false;
 
-    content.textContent =
-        "Your simulation has been completed successfully.";
+    document.getElementById("results-content").replaceChildren();
+}
 
-    try {
-        const data = await apiRequest(
-            `/v1/results/${scenarioId}`,
-            "POST",
-            {
-                student_id: studentId,
-                attempt_id: attemptId
-            }
+// Submit the self-rating and retrieve the results
+document.getElementById("rating-form").addEventListener(
+    "submit",
+    async function (event) {
+        event.preventDefault();
+
+        const rating = Number(
+            document.getElementById("self-rating").value
         );
 
-        if (data.graphic) {
-            const image = document.createElement("img");
+        const button = this.querySelector("button");
+        const content = document.getElementById("results-content");
+        const backButton = document.getElementById("back-button");
 
+        button.disabled = true;
+        backButton.disabled = true;
+        showMessage("");
+
+        try {
+            await apiRequest("/v1/self-rating/", "POST", {
+                student_id: studentId,
+                scenario_id: scenarioId,
+                attempt_id: attemptId,
+                self_rating: rating
+            });
+
+            const data = await apiRequest(
+                `/v1/results/${scenarioId}`,
+                "POST",
+                {
+                    student_id: studentId,
+                    attempt_id: attemptId
+                }
+            );
+
+            content.replaceChildren();
+
+            const heading = document.createElement("h3");
+            heading.textContent = "Your Simulation Results";
+            content.appendChild(heading);
+
+            const image = document.createElement("img");
             image.src = "data:image/png;base64," + data.graphic;
-            image.alt = "Simulation results chart";
+            image.alt = "Assessment score and self-rating chart";
 
             content.appendChild(image);
-        }
-    } catch (error) {
-        const paragraph = document.createElement("p");
 
-        if (error.status === 404) {
-            paragraph.textContent =
-                "Your results are not available yet.";
-        } else {
-            paragraph.textContent = error.message;
-        }
+            this.hidden = true;
 
-        content.appendChild(paragraph);
+        } catch (error) {
+            showMessage(error.message);
+        } finally {
+            button.disabled = false;
+            backButton.disabled = false;
+        }
     }
-}
+);
+
 
 // Return to the assigned scenarios
 document.getElementById("back-button").addEventListener(

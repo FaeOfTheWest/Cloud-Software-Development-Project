@@ -55,7 +55,22 @@
         <!-- Simulation Results -->
         <section id="results-section" hidden>
             <h2>Simulation Complete</h2>
+
+            <p>Your simulation has been completed successfully.</p>
+
+            <form id="rating-form">
+                <label for="self-rating">
+                    How well do you think you performed? (0-100)
+                </label>
+
+                <input type="number" id="self-rating"
+                    min="0" max="100" step="1" required>
+
+                <button type="submit">Submit Self-Rating</button>
+            </form>
+
             <div id="results-content"></div>
+
             <button id="back-button">Back to Scenarios</button>
         </section>
 

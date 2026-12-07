@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inbox Simulator - Faculty CMS</title>
+    <link rel="stylesheet" href="faculty.css">
+    <script src="faculty.js" defer></script>
+</head>
+<body>
+
+    <header>
+        <h1>Inbox Simulator</h1>
+        <p>Faculty Content Management System</p>
+    </header>
+
+    <main>
+
+        <!-- Create Scenario -->
+        <section>
+            <h2>Create Scenario</h2>
+
+            <form id="scenario-form">
+                <label for="faculty-id">Faculty ID</label>
+                <input type="number" id="faculty-id" min="1" required>
+
+                <label for="scenario-name">Scenario Name</label>
+                <input type="text" id="scenario-name" required>
+
+                <label for="scenario-description">Description</label>
+                <textarea id="scenario-description"></textarea>
+
+                <button type="submit">Create Scenario</button>
+            </form>
+
+            <p id="scenario-message" role="status"></p>
+        </section>
+
+        <!-- Create Character -->
+        <section>
+            <h2>Create Character</h2>
+
+            <form id="character-form">
+                <label for="character-scenario-id">Scenario ID</label>
+                <input type="number" id="character-scenario-id" min="1" required>
+
+                <label for="character-name">Character Name</label>
+                <input type="text" id="character-name" required>
+
+                <label for="character-role">Character Role</label>
+                <input type="text" id="character-role" required>
+
+                <label for="character-description">Role Description</label>
+                <textarea id="character-description" required></textarea>
+
+                <button type="submit">Create Character</button>
+            </form>
+
+            <p id="character-message" role="status"></p>
+        </section>
+
+        <!-- Create Question -->
+        <section>
+            <h2>Create Question</h2>
+
+            <form id="question-form">
+                <label for="question-scenario-id">Scenario ID</label>
+                <input type="number" id="question-scenario-id" min="1" required>
+
+                <label for="question-character-id">Character ID (Optional)</label>
+                <input type="number" id="question-character-id" min="1">
+
+                <label for="question-text">Question Text</label>
+                <textarea id="question-text" required></textarea>
+
+                <label for="next-question-id">Next Question ID (Optional)</label>
+                <input type="number" id="next-question-id" min="1">
+
+                <p>Create the final question first, then work backwards.</p>
+
+                <button type="submit">Create Question</button>
+            </form>
+
+            <p id="question-message" role="status"></p>
+        </section>
+
+        <!-- Create Answer -->
+        <section>
+            <h2>Create Answer</h2>
+
+            <form id="answer-form">
+                <label for="answer-question-id">Question ID</label>
+                <input type="number" id="answer-question-id" min="1" required>
+
+                <label for="answer-text">Answer Text</label>
+                <textarea id="answer-text" required></textarea>
+
+                <button type="submit">Create Answer</button>
+            </form>
+
+            <p id="answer-message" role="status"></p>
+        </section>
+
+        <!-- Create Briefing -->
+        <section>
+            <h2>Create Briefing</h2>
+
+            <form id="briefing-form">
+                <label for="briefing-scenario-id">Scenario ID</label>
+                <input type="number" id="briefing-scenario-id" min="1" required>
+
+                <label for="briefing-character-id">Character ID</label>
+                <input type="number" id="briefing-character-id" min="1" required>
+
+                <label for="briefing-role-description">Role Description</label>
+                <textarea id="briefing-role-description" required></textarea>
+
+                <label for="company-info">Company Information</label>
+                <textarea id="company-info" required></textarea>
+
+                <label for="first-question-id">First Question ID</label>
+                <input type="number" id="first-question-id" min="1" required>
+
+                <button type="submit">Create Briefing</button>
+            </form>
+
+            <p id="briefing-message" role="status"></p>
+        </section>
+
+        <!-- Assign Scenario -->
+        <section>
+            <h2>Assign Scenario to Student</h2>
+
+            <form id="assignment-form">
+                <label for="assignment-student-id">Student ID</label>
+                <input type="number" id="assignment-student-id" min="1" required>
+
+                <label for="assignment-scenario-id">Scenario ID</label>
+                <input type="number" id="assignment-scenario-id" min="1" required>
+
+                <label for="due-date">Due Date (Optional)</label>
+                <input type="date" id="due-date">
+
+                <label for="attempts-allowed">Attempts Allowed</label>
+                <input type="number" id="attempts-allowed" min="1" value="3" required>
+
+                <button type="submit">Assign Scenario</button>
+            </form>
+
+            <p id="assignment-message" role="status"></p>
+        </section>
+
+        <!-- View Student Responses -->
+        <section>
+            <h2>View Student Responses</h2>
+
+            <form id="responses-form">
+                <label for="response-attempt-id">Attempt ID</label>
+                <input type="number" id="response-attempt-id" min="1" required>
+
+                <button type="submit">View Responses</button>
+            </form>
+
+            <p id="responses-message" role="status"></p>
+            <div id="responses-list"></div>
+        </section>
+
+    </main>
+
+</body>
+</html>

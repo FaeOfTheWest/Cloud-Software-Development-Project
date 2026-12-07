@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Application</title>
+    <script src="js/questions.js" defer></script>
+</head>
+
+<body>
+    <header class="topbar">
+        <h2>Student CMS</h2>
+        <div>
+            <span>Hello, TestUser</span>
+        </div><br>
+        <button id="homeBtn" onclick="window.location.href='home.html'">Home</button>
+        <button id="logoutBtn" onclick="window.location.href='index.html'">Logout</button>
+    </header>
+
+    <h3>Below are the Questions API functions</h3>
+
+    <div>
+        <h4>Get_Question:</h4>
+        <p>Enter the question ID to get the question and its answer choices.</p>
+        <form id="getQuestionForm" method="get">
+            <label for="questionId">Question ID:</label>
+            <input type="number" id="questionId" name="questionId" placeholder="#" min="0" required>
+
+            <button type="submit" id="search">Search</button>
+        </form>
+        <p id="message" name="message"></p>
+    </div>
+    <br>
+    <!-- <div>
+        <h4>Get_Next_Question:</h4>
+        <p>Enter scenario ID and student ID to save the current answer and return the next question.</p>
+        <form id="nextQuestionForm" method="post">
+            <label for="scenarioId">Scenario ID:</label>
+            <input type="number" id="scenarioId" name="scenarioId" placeholder="#" min="0" required>
+            <br>
+            <label for="studentId">Student ID:</label>
+            <input type="number" id="studentId" name="studentId" placeholder="#" min="0" required>
+            <br>
+            <button type="submit" id="search">Search</button>
+        </form>
+        <p id="second_message" name="second_message"></p>
+    </div>
+    <br> -->
+</body>
+</html>
